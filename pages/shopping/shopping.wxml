@@ -1,0 +1,69 @@
+<view class="container">
+  <!-- 头部统计 -->
+  <view class="shopping-header" wx:if="{{shoppingList.length > 0}}">
+    <view class="progress-section">
+      <view class="progress-info">
+        <text class="progress-text">已购 {{checkedCount}} / {{shoppingList.length}}</text>
+        <text class="progress-percent">{{progressPercent}}%</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 按分类分组的购物清单 -->
+  <view class="category-list" wx:if="{{groupedList.length > 0}}">
+    <view wx:for="{{groupedList}}" wx:key="category" class="category-section">
+      <view class="category-title">
+        <text class="category-name">{{item.category}}</text>
+        <text class="category-count">{{item.items.length}}项</text>
+      </view>
+      <view class="shopping-items">
+        <view 
+          wx:for="{{item.items}}" 
+          wx:key="id"
+          wx:for-item="shopItem"
+          class="shopping-item {{shopItem.checked && shopItem.quantity >= shopItem.targetQty ? 'checked' : ''}}"
+          bindtap="toggleItem"
+          data-id="{{shopItem.id}}"
+        >
+          <view class="item-check" catchtap="onCheckTap">
+            <view class="checkbox {{shopItem.checked ? 'checked' : ''}}">
+              <text wx:if="{{shopItem.checked}}">✓</text>
+            </view>
+          </view>
+          <view class="item-info">
+            <view class="item-name {{shopItem.checked && shopItem.quantity >= shopItem.targetQty ? 'checked-text' : ''}}">{{shopItem.name}}</view>
+            <view class="item-meta">
+              <text class="item-amount">{{shopItem.amount}}</text>
+              <text wx:if="{{shopItem.recipes.length > 0}}" class="item-recipes">用于: {{shopItem.recipes.join('、')}}</text>
+            </view>
+          </view>
+          <view class="item-quantity" catchtap="onQtyTap">
+            <view class="qty-btn" catchtap="decreaseQty" data-id="{{shopItem.id}}">-</view>
+            <text class="qty-num">{{shopItem.quantity || 0}}</text>
+            <view class="qty-btn" catchtap="increaseQty" data-id="{{shopItem.id}}">+</view>
+          </view>
+          <view class="item-delete" catchtap="deleteItem" data-id="{{shopItem.id}}">
+            <text>🗑</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{shoppingList.length === 0}}" class="empty-state">
+    <view class="icon">🛒</view>
+    <view>购物清单是空的</view>
+    <view class="empty-hint">去菜谱页选择菜品，生成购物清单</view>
+    <button class="btn-primary empty-btn" bindtap="goToRecipes">去选菜</button>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view wx:if="{{shoppingList.length > 0}}" class="bottom-bar">
+    <button class="btn-secondary" bindtap="clearChecked">清除已购</button>
+    <button class="btn-secondary" bindtap="clearAll">清空全部</button>
+  </view>
+</view>

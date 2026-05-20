@@ -1,0 +1,104 @@
+<view class="container" wx:if="{{recipe}}">
+  <!-- 菜谱头部 -->
+  <view class="recipe-header">
+    <view class="recipe-image-large">
+      <text class="recipe-emoji-large">🍳</text>
+    </view>
+    <view class="recipe-title">{{recipe.name}}</view>
+    <view class="recipe-meta-large">
+      <text class="meta-tag">⏱ {{recipe.time}}分钟</text>
+      <text class="meta-tag">🍽 {{recipe.servings}}人份</text>
+    </view>
+    <view class="recipe-tags-large">
+      <text wx:for="{{recipe.tags}}" wx:key="*this" wx:for-item="tag" class="tag tag-orange">{{tag}}</text>
+    </view>
+  </view>
+
+  <!-- 食材清单 -->
+  <view class="card">
+    <view class="section-header">
+      <text class="section-title">食材清单</text>
+      <text class="section-action" bindtap="addToShoppingList">+ 加入购物清单</text>
+    </view>
+    <view class="ingredient-list">
+      <view 
+        wx:for="{{recipe.ingredients}}" 
+        wx:key="index"
+        class="ingredient-item"
+      >
+        <view class="ingredient-check" bindtap="toggleIngredient" data-index="{{index}}">
+          <view class="checkbox {{checkedIngredients[index] ? 'checked' : ''}}">
+            <text wx:if="{{checkedIngredients[index]}}">✓</text>
+          </view>
+        </view>
+        <view class="ingredient-name {{checkedIngredients[index] ? 'checked-text' : ''}}">{{item.name}}</view>
+        <view class="ingredient-amount">{{item.amount}}</view>
+        <view class="ingredient-category">
+          <text class="tag tag-green">{{item.category}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 烹饪步骤 -->
+  <view class="card">
+    <view class="section-header">
+      <text class="section-title">烹饪步骤</text>
+    </view>
+    <view class="step-list">
+      <view 
+        wx:for="{{recipe.steps}}" 
+        wx:key="index"
+        class="step-item"
+        bindtap="toggleStep"
+        data-index="{{index}}"
+      >
+        <view class="step-number {{checkedSteps[index] ? 'checked' : ''}}">{{index + 1}}</view>
+        <view class="step-content {{checkedSteps[index] ? 'checked-text' : ''}}">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-bar">
+    <button class="btn-secondary" bindtap="editRecipe">编辑</button>
+    <button class="btn-primary" bindtap="addToShoppingList">加入购物清单</button>
+  </view>
+</view>
+
+<!-- 编辑弹窗 -->
+<view wx:if="{{showEditModal}}" class="modal-mask" bindtap="hideEditModal">
+  <view class="modal-content" catchtap="preventClose">
+    <view class="modal-header">
+      <text class="modal-title">编辑菜谱</text>
+      <text class="modal-close" bindtap="hideEditModal">✕</text>
+    </view>
+    <view class="modal-body">
+      <input placeholder="菜谱名称" value="{{editRecipe.name}}" bindinput="onEditName" />
+      <input placeholder="烹饪时间（分钟）" type="number" value="{{editRecipe.time}}" bindinput="onEditTime" />
+      <input placeholder="份量（几人份）" type="number" value="{{editRecipe.servings}}" bindinput="onEditServings" />
+      <input placeholder="标签，用逗号分隔" value="{{editRecipe.tags}}" bindinput="onEditTags" />
+      <view class="section-title">食材</view>
+      <view wx:for="{{editRecipe.ingredients}}" wx:key="index" class="ingredient-row">
+        <input placeholder="食材名" value="{{item.name}}" data-index="{{index}}" bindinput="onEditIngredientName" />
+        <input placeholder="用量" value="{{item.amount}}" data-index="{{index}}" bindinput="onEditIngredientAmount" />
+        <picker mode="selector" range="{{categories}}" value="{{categories.indexOf(item.category)}}" data-index="{{index}}" bindchange="onEditIngredientCategory">
+          <view class="picker">{{item.category || '分类'}}</view>
+        </picker>
+        <text class="delete-btn" bindtap="removeEditIngredient" data-index="{{index}}">✕</text>
+      </view>
+      <button class="btn-secondary" bindtap="addEditIngredient">+ 添加食材</button>
+      <view class="section-title">步骤</view>
+      <view wx:for="{{editRecipe.steps}}" wx:key="index" class="step-row">
+        <text class="step-num">{{index + 1}}.</text>
+        <input placeholder="步骤描述" value="{{item}}" data-index="{{index}}" bindinput="onEditStep" />
+        <text class="delete-btn" bindtap="removeEditStep" data-index="{{index}}">✕</text>
+      </view>
+      <button class="btn-secondary" bindtap="addEditStep">+ 添加步骤</button>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-secondary" bindtap="deleteRecipe">删除菜谱</button>
+      <button class="btn-primary" bindtap="saveEdit">保存</button>
+    </view>
+  </view>
+</view>
